@@ -1,6 +1,6 @@
-# Startup Maturity Diagnostic — Frontend
+# KTH IRL · CRL — Frontend
 
-Web interface for an adaptive diagnostic tool that identifies a startup's real maturity level using binary search over 6 stages (Ideation → Scale). Given a declared level, the app asks the minimum number of questions (≤ 21 in the worst case) to narrow the user's true level.
+Web interface for the adaptive **Customer Readiness Level (CRL)** diagnosis from the [KTH Innovation Readiness Level](https://kthinnovationreadinesslevel.com/) framework. Given a self-declared level (CRL 1–9), the app uses adaptive binary search to converge on the startup's real CRL with the minimum number of affirmatives, then enumerates the next level's affirmatives to surface a personalised roadmap.
 
 ## Tech Stack
 
@@ -13,8 +13,8 @@ Web interface for an adaptive diagnostic tool that identifies a startup's real m
 ## Requirements
 
 - **Node.js** ≥ 20
-- **npm** (or pnpm / yarn / bun — `package-lock.json` is committed for npm)
-- A running backend exposing the session API (see [API Contract](#api-contract)). By default the frontend expects it at `http://localhost:3001`.
+- **npm**
+- A running backend (`form-vrp/api-gateway`) exposing the KTH CRL session API. By default the frontend expects it at `http://localhost:3000`.
 
 ## Getting Started
 
@@ -26,8 +26,6 @@ npm install
 
 ### 2. Configure environment variables
 
-Copy the example env file and adjust the backend URL if needed:
-
 ```bash
 cp .env.local.example .env.local
 ```
@@ -35,10 +33,8 @@ cp .env.local.example .env.local
 `.env.local`:
 
 ```
-NEXT_PUBLIC_API_URL=http://localhost:3001
+NEXT_PUBLIC_API_URL=http://localhost:3000
 ```
-
-> `NEXT_PUBLIC_API_URL` must point to the backend that implements the session endpoints. Because it is prefixed with `NEXT_PUBLIC_`, it is exposed to the browser.
 
 ### 3. Run the development server
 
@@ -46,7 +42,7 @@ NEXT_PUBLIC_API_URL=http://localhost:3001
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) (or whichever port Next picks if the backend is on 3000 — typically 3001 in that case).
 
 ### 4. Production build
 
@@ -55,45 +51,40 @@ npm run build
 npm run start
 ```
 
-### 5. Lint
-
-```bash
-npm run lint
-```
-
 ## Project Structure
 
 ```
 app/
-  layout.tsx              # Root layout (Geist fonts, pt-BR)
-  page.tsx                # Home — declared-level picker, starts a session
+  layout.tsx                 # Root layout (Geist fonts, pt-BR)
+  page.tsx                   # Home — CRL 1–9 declared-level picker
   session/
-    page.tsx              # Question flow driven by the adaptive API
-    [id]/result/          # Final result page for a completed session
-  globals.css             # Tailwind 4 theme tokens
-components/
-  ui/                     # shadcn/ui primitives (button, card, radio-group, ...)
+    page.tsx                 # Affirmative flow (Sim/Não), search + roadmap phases
+    [id]/result/             # Final result: CRL + roadmap + trajectory
+  globals.css                # Tailwind 4 theme tokens
+components/ui/               # shadcn/ui primitives
 lib/
-  api.ts                  # fetch wrapper around NEXT_PUBLIC_API_URL
-  types.ts                # Shared response/DTO types
-  utils.ts                # cn() helper
+  api.ts                     # fetch wrapper around NEXT_PUBLIC_API_URL
+  types.ts                   # API DTO types (mirrors backend)
+  levels.ts                  # CRL 1–9 metadata (short names, descriptions)
+  utils.ts                   # cn() helper
 ```
 
-## User Flow
+## User flow
 
-1. **Home (`/`)** — user picks their declared maturity level (1–6). A session is created via `POST /sessions` and the first question is stored in `sessionStorage`.
-2. **Session (`/session?id=<uuid>`)** — each answer is posted to `POST /sessions/:id/answers`; the backend returns the next question and updated `floor`/`ceiling` progress until `done: true`.
-3. **Result (`/session/<uuid>/result`)** — fetches `GET /sessions/:id/result` and shows the final level plus trajectory.
+1. **Home (`/`)** — user picks their declared CRL (1–9); `POST /sessions { declared_level }` returns the first affirmative.
+2. **Session (`/session?id=<uuid>`)** — each answer is `POST /sessions/:id/answers { question_id, passed }`. The header reflects the current `phase`:
+   - **Busca** (`search`) — adaptive binary search; a single "Não" fails the level and lowers the ceiling.
+   - **Roadmap** — once converged, enumerates all affirmatives of `final_level + 1` to map the gaps.
+3. **Result (`/session/<uuid>/result`)** — `GET /sessions/:id/result` returns the final CRL, the personalised `roadmap.missing_affirmatives`, and the full `trajectory` (search + roadmap rows tagged separately).
 
 ## API Contract
 
-The backend must expose:
+The backend exposes (full Swagger at `/api/docs`):
 
-| Method | Path                               | Description                                  |
-| ------ | ---------------------------------- | -------------------------------------------- |
-| POST   | `/sessions`                        | Body: `{ declared_level }` → `SessionStepResponse` |
-| POST   | `/sessions/:id/answers`            | Body: `{ question_id, value }` → `SessionStepResponse` |
-| GET    | `/sessions/:id/result`             | → `SessionResultResponse`                    |
+| Method | Path                       | Body / Response                                                  |
+| ------ | -------------------------- | ---------------------------------------------------------------- |
+| POST   | `/sessions`                | `{ declared_level }` → `SessionStepResponse`                     |
+| POST   | `/sessions/:id/answers`    | `{ question_id, passed }` → `SessionStepResponse`                |
+| GET    | `/sessions/:id/result`     | → `SessionResultResponse` (includes `roadmap.missing_affirmatives`) |
 
 Full TypeScript types live in `lib/types.ts`.
-
