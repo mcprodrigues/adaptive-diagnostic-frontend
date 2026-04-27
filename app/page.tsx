@@ -50,16 +50,15 @@ export default function HomePage() {
             KTH IRL · Customer Readiness Level
           </div>
           <h1 className="text-5xl font-bold tracking-tight text-gradient leading-[1.1]">
-            Descubra a prontidão<br />de mercado da sua startup
+            Diagnóstico de Prontidão Estratégica
           </h1>
-          <p className="text-muted-foreground text-lg max-w-md mx-auto leading-relaxed">
-            Diagnóstico adaptativo de 9 níveis com{" "}
-            <span className="text-foreground font-medium">busca binária</span>: convergimos no seu CRL com o mínimo de afirmativas.
-          </p>
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
+              Avaliação ágil focada exclusivamente na <span className="text-foreground font-medium">dimensão de Clientes (CRL)</span> do framework KTH para identificar seu nível real de maturidade comercial.
+            </p>
         </div>
 
         {/* level selector */}
-        <div className="space-y-3">
+        <div className="space-y-5">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest text-center">
             Em qual nível você acredita estar?
           </p>
@@ -126,9 +125,9 @@ export default function HomePage() {
         {/* how it works */}
         <div className="grid grid-cols-3 gap-4 pt-2">
           {[
-            { label: "9 níveis", sub: "framework KTH" },
-            { label: "Busca binária", sub: "midpoint adaptativo" },
-            { label: "Roadmap", sub: "lacunas personalizadas" },
+            { label: "Padrão KTH", sub: "9 níveis de maturidade" },
+            { label: "Análise Ágil", sub: "Diagnóstico dinâmico" },
+            { label: "Plano de Ação", sub: "Mapeamento de lacunas" },
           ].map((item) => (
             <div key={item.label} className="text-center space-y-0.5">
               <p className="text-sm font-semibold text-foreground">{item.label}</p>

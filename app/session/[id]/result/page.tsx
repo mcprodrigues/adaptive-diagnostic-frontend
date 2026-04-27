@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getResult } from "@/lib/api";
 import { levelLabel } from "@/lib/levels";
 import { buttonVariants } from "@/components/ui/button";
+import { IrlRadar } from "@/components/irl-radar";
 import {
   Table,
   TableBody,
@@ -93,15 +94,27 @@ export default function ResultPage({
           </div>
         </div>
 
+        {/* IRL radar */}
+        <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-border">
+            <h2 className="text-sm font-semibold">KTH Innovation Readiness Level</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Customer é a única dimensão diagnosticada hoje (Technology, Business Model, IPR, Team e Funding em breve).
+            </p>
+          </div>
+          <div className="px-6 py-6 flex justify-center">
+            <div className="w-full max-w-2xl">
+              <IrlRadar crl={belowMinimum ? null : result.final_level} />
+            </div>
+          </div>
+        </div>
+
         {/* roadmap */}
         {hasRoadmap && (
           <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 shadow-sm overflow-hidden">
             <div className="px-6 py-4 border-b border-amber-500/20">
               <h2 className="text-sm font-semibold flex items-center gap-2">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-bold">
-                  →
-                </span>
-                Para chegar ao CRL {roadmap.next_level} — {roadmap.next_level_name}
+                Para chegar ao {roadmap.next_level_name}
               </h2>
               <p className="text-xs text-muted-foreground mt-1">
                 {roadmap.missing_affirmatives.length}{" "}

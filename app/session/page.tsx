@@ -98,8 +98,8 @@ function SessionContent() {
                 ].join(" ")}
               >
                 {isRoadmap
-                  ? `Mapeando lacunas — CRL ${progress.current_level}`
-                  : `Investigando CRL ${progress.current_level}`}
+                  ? `CRL ${progress.current_level}`
+                  : `CRL ${progress.current_level}`}
               </span>
               <span className="text-xs text-muted-foreground">
                 {levelLabel(progress.current_level)}
@@ -114,7 +114,7 @@ function SessionContent() {
 
           {isRoadmap && (
             <p className="text-xs text-muted-foreground rounded-md border border-amber-500/20 bg-amber-500/5 px-3 py-2 leading-relaxed">
-              A busca convergiu. Agora estamos mapeando o que falta para chegar ao próximo nível —
+              A busca convergiu. Agora estamos mapeando o que falta para chegar ao próximo nível,
               suas respostas alimentam o roadmap personalizado.
             </p>
           )}
