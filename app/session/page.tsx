@@ -43,7 +43,7 @@ function SessionContent() {
         sessionStorage.setItem(`session:${sessionId}:answered`, String(newCount));
         setAnsweredCount(newCount);
         if (next.done) {
-          router.push(`/session/${sessionId}/result`);
+          router.replace(`/session/${sessionId}/result`);
         } else {
           setStep(next);
         }
