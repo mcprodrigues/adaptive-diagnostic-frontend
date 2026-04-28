@@ -27,11 +27,11 @@ export function startSession(declared_level: number): Promise<SessionStepRespons
 export function submitAnswer(
   sessionId: string,
   question_id: number,
-  value: string
+  passed: boolean
 ): Promise<SessionStepResponse> {
   return request(`/sessions/${sessionId}/answers`, {
     method: "POST",
-    body: JSON.stringify({ question_id, value }),
+    body: JSON.stringify({ question_id, passed }),
   });
 }
 

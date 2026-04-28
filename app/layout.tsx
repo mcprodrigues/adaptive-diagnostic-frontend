@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Diagnóstico de Maturidade",
-  description: "Descubra o estágio real da sua startup com busca binária adaptativa.",
+  title: "KTH IRL · Customer Readiness Level",
+  description:
+    "Diagnóstico adaptativo de prontidão de mercado (CRL) baseado no framework KTH Innovation Readiness Level.",
 };
 
 export default function RootLayout({
